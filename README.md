@@ -8,11 +8,11 @@ Screenshot of the webview:
 <img src="image3.png" alt="Web interface look" width="60%">
 <br>
 
-
 Showcase from my stream:
 <br>
-<img src="image4.png" alt="Ingame view/stream" width="30%">
 
+<img src="image4.png" alt="Ingame view/stream" width="30%">
+<br>
 
 ## Start it
 
