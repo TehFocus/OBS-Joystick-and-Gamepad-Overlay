@@ -12,11 +12,6 @@ Screenshot of the webview:
 Showcase from my stream:
 <img src="image4.png" alt="Ingame view/stream" width="30%">
 
-## Video
-
-Below is a video demonstrating the functionality of Stick Overlay:
-
-<iframe width="560" height="315" src="https://www.youtube.com/embed/3ZGVDqwR7hA" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
 
 ## Start it
 
