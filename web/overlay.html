@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stick Overlay</title>
+<style>
+  html, body { margin: 0; background: transparent; overflow: hidden; }
+</style>
+</head>
+<body>
+<div id="overlay"></div>
+<script src="shapes.js"></script>
+<script src="gamepads.js"></script>
+<script src="render.js"></script>
+<script>
+  const overlay = new Overlay(document.getElementById("overlay"));
+  const profile = new URLSearchParams(location.search).get("profile") || "";
+  let calibration = {}, timer = 0, frameRequest = 0;
+
+  /** Redraw on every screen refresh, or at the pace that the profile asks for. */
+  function pace({ realtime, rate }) {
+    clearInterval(timer);
+    cancelAnimationFrame(frameRequest);
+    const frame = () => {
+      overlay.draw();
+      frameRequest = requestAnimationFrame(frame);
+    };
+    if (realtime) frame();
+    else timer = setInterval(() => overlay.draw(), 1000 / rate);
+  }
+
+  follow("/events?profile=" + encodeURIComponent(profile), (message) => {
+    if (message.config) {
+      calibration = message.config.calibration;
+      if (message.config.profile) {
+        overlay.setProfile(message.config.profile);
+        pace(message.config.profile.polling);
+      } else overlay.showMessage(`Stick Overlay has no profile called "${profile}".`);
+    }
+    overlay.setDevices(applyCalibration(message.devices, calibration));
+  }, (live) => overlay.setLive(live));
+</script>
+</body>
+</html>

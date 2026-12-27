@@ -1,0 +1,6 @@
+# Your own settings. New users start with config.default.json.
+config.json
+config.tmp
+
+__pycache__/
+.venv/

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stick Overlay editor</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100vh; display: grid; grid-template: auto 1fr / 350px 1fr 300px;
+    background: #14171c; color: #dfe3e8; font: 14px/1.4 "Segoe UI", system-ui, sans-serif; }
+  header { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center;
+    padding: 10px 16px; border-bottom: 1px solid #2b3038; }
+  h1 { font-size: 16px; margin: 0; }
+  h2 { font-size: 14px; margin: 0 0 8px; }
+  aside { overflow: auto; padding: 14px 16px; min-height: 0; }
+  #controllers { border-right: 1px solid #2b3038; }
+  #properties { border-left: 1px solid #2b3038; }
+  #saved { margin-left: auto; color: #9aa4b1; }
+  h2 + button { margin-bottom: 10px; }
+  .hint { color: #9aa4b1; margin: 0 0 12px; }
+  button, input, select { font: inherit; color: inherit; background: #20252c; border: 1px solid #3a424d;
+    border-radius: 6px; padding: 5px 9px; min-width: 0; }
+  button { cursor: pointer; }
+  button:hover { background: #2b323b; }
+  button.main { background: #38bdf8; border-color: #38bdf8; color: #0b0f14; font-weight: 600; }
+  :focus-visible { outline: 2px solid #7ab8ff; outline-offset: 1px; }
+  input[type=color] { padding: 2px; height: 32px; width: 100%; }
+  input[type=range] { padding: 0; width: 100%; }
+  input[type=checkbox] { width: 16px; height: 16px; margin: 0; }
+  #stage { position: relative; overflow: hidden; min-width: 0; }
+  #canvas { position: absolute; transform-origin: 0 0; outline: 1px dashed #59636f;
+    background: repeating-conic-gradient(#262b32 0 25%, #2e343c 0 50%) 0 0 / 24px 24px; }
+  #handles { position: absolute; inset: 0; touch-action: none; }
+  .handle { position: absolute; cursor: move; border-radius: 4px; }
+  .handle:hover { outline: 1px solid #7ab8ff; }
+  .handle.selected { outline: 2px solid #7ab8ff; }
+  .grip { position: absolute; right: -7px; bottom: -7px; width: 14px; height: 14px;
+    background: #7ab8ff; border-radius: 3px; cursor: nwse-resize; }
+  #prompt { position: absolute; z-index: 5; left: 50%; top: 16px; transform: translateX(-50%);
+    background: #14303f; border: 1px solid #38bdf8; border-radius: 8px; padding: 10px 14px;
+    display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; width: max-content; max-width: calc(100% - 32px); }
+  #prompt button { white-space: nowrap; }
+  #empty { position: absolute; inset: 0; display: grid; place-content: center; text-align: center;
+    pointer-events: none; padding: 20px; font-size: 16px; }
+  [hidden] { display: none !important; }
+  .device { margin-bottom: 22px; }
+  .device h3 { font-size: 14px; margin: 0; overflow-wrap: anywhere; }
+  .axis { display: grid; grid-template-columns: 1fr 44px 36px auto auto; gap: 8px; align-items: center; margin: 5px 0; }
+  .axis span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .axis output { text-align: right; font-variant-numeric: tabular-nums; }
+  .calibrate { border: 1px solid #38bdf8; border-radius: 8px; padding: 10px; margin: 8px 0 12px; }
+  .calibrate p { margin: 0 0 8px; }
+  #missing:not(:empty) { border: 1px solid #d9a441; border-radius: 8px; padding: 10px 12px; margin-bottom: 18px; }
+  #missing p { margin: 6px 0 8px; }
+  dialog { width: min(560px, 92vw); max-height: 86vh; overflow: auto; background: #1a1e24; color: inherit;
+    border: 1px solid #3a424d; border-radius: 12px; padding: 20px 22px; }
+  dialog::backdrop { background: rgba(0, 0, 0, .6); }
+  dialog h2 { font-size: 18px; }
+  dialog ul { list-style: none; margin: 0 0 14px; padding: 0; }
+  dialog li { display: flex; gap: 10px; align-items: baseline; padding: 8px 10px; border: 1px solid #2b3038; border-radius: 8px; margin-bottom: 6px; }
+  dialog li.active { border-color: #38bdf8; background: #14303f; }
+  dialog li span { margin-left: auto; color: #9aa4b1; white-space: nowrap; }
+  .bad { color: #ff9c8f; }
+  .choices { display: flex; }
+  .choices button { flex: 1; padding: 5px 4px; border-radius: 0; }
+  .choices button[aria-pressed=true] { background: #38bdf8; color: #0b0f14; }
+  .meter { height: 8px; background: #2b323b; border-radius: 4px; overflow: hidden; }
+  .meter i { display: block; height: 100%; background: #7ab8ff; }
+  .buttons { display: grid; grid-template-columns: repeat(auto-fill, minmax(36px, 1fr)); gap: 4px; margin: 8px 0; }
+  .buttons button { padding: 3px 0; }
+  .buttons button.on { background: #7ab8ff; color: #0b0f14; }
+  .field { display: grid; grid-template-columns: 110px 1fr; gap: 8px; align-items: center; margin: 7px 0; }
+  .field input:not([type=checkbox]), .field select { width: 100%; }
+  .slot { border: 1px solid #2b3038; border-radius: 8px; padding: 8px 10px; margin: 8px 0; }
+  .slot select { width: 100%; margin: 6px 0; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+  .row label { display: flex; gap: 6px; align-items: center; }
+  section { margin-bottom: 20px; }
+  .tabs { display: flex; gap: 4px; margin: -14px -16px 16px; padding: 10px 12px 0; border-bottom: 1px solid #2b3038;
+    position: sticky; top: -14px; background: #14171c; z-index: 2; }
+  .tabs button { flex: 1; border: 0; background: none; border-bottom: 2px solid transparent; border-radius: 0; padding: 6px 4px 8px; }
+  .tabs button[aria-selected=true] { border-bottom-color: #38bdf8; font-weight: 600; }
+  .shapes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .shapes button { display: grid; justify-items: center; gap: 6px; padding: 10px 4px 6px; overflow: hidden; }
+  .shapes button[aria-pressed=true] { border-color: #38bdf8; box-shadow: 0 0 0 1px #38bdf8; }
+  .thumb { width: 110px; height: 76px; position: relative; pointer-events: none; }
+  .range { display: grid; grid-template-columns: 1fr 44px; gap: 6px; align-items: center; }
+  .range output { text-align: right; font-variant-numeric: tabular-nums; }
+  details { border: 1px solid #2b3038; border-radius: 8px; padding: 0 10px; margin-bottom: 8px; }
+  summary { cursor: pointer; padding: 9px 0; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  summary::before { content: "▸"; color: #9aa4b1; }
+  details[open] summary::before { content: "▾"; }
+  summary i { margin-left: auto; width: 34px; height: 16px; border-radius: 4px; border: 1px solid #3a424d; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Stick Overlay</h1>
+  <label>Profile <select id="profile"></select></label>
+  <button id="new">New</button>
+  <button id="copyProfile">Duplicate</button>
+  <button id="rename">Rename</button>
+  <button id="delete">Delete</button>
+  <button data-add="stick" class="main">Add stick</button>
+  <button data-add="bar" class="main">Add axis bar</button>
+  <button data-add="button" class="main">Add button</button>
+  <button data-add="hat" class="main">Add D-pad</button>
+  <button id="addGamepad" class="main">Add gamepad</button>
+  <button id="undo">Undo</button>
+  <button id="copy">Copy OBS address for this profile</button>
+  <span id="saved" role="status"></span>
+</header>
+<aside id="controllers"><div id="missing"></div></aside>
+<main id="stage">
+  <div id="canvas"><div id="overlay"></div><div id="handles"></div></div>
+  <div id="empty">Your overlay is empty.<br>Choose “Add stick” and move your controller, or lay out a whole controller from the list on the left.</div>
+  <div id="prompt" role="status" hidden><span></span><button id="skip">Skip</button><button id="leaveOut">Remove from overlay</button><button id="cancel">Cancel</button></div>
+</main>
+<aside id="properties"></aside>
+<dialog id="start" aria-labelledby="startTitle"></dialog>
+<script src="shapes.js"></script>
+<script src="gamepads.js"></script>
+<script src="render.js"></script>
+<script src="setup.js"></script>
+</body>
+</html>
