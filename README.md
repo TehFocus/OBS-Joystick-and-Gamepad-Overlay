@@ -89,7 +89,7 @@ Windows with VIRPIL sticks, throttle and pedals, and a Steam Controller. Linux, 
 
 ## Credits
 
-The stick drawing is adapted from [OBS Stick Overlay](https://github.com/tkarssli/obs-stick-overlay) by u/damnbino, under the MIT License in `LICENSE`.
+The stick drawing is adapted from [OBS Stick Overlay](https://github.com/tkarssli/obs-stick-overlay) by Reddit user u/damnbino, under the MIT License in `LICENSE`.
 This version was made by "TehF0cus", assisted by Claude Code.
 
 Not made or approved by Microsoft, Sony, Valve or VIRPIL. Their product names belong to them and are only used to say which controllers work.
