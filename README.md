@@ -2,16 +2,14 @@
 
 Shows your joystick, throttle, pedals, wheel, or gamepad live in OBS, on Windows, Linux and Mac. It finds every connected controller by itself, and you choose in an editor what appears.
 
-Screenshot of the webview:
+Screenshot of the customization options:
 <br>
 
-<img src="image3.png" alt="Web interface look" width="60%">
-<br>
-
+<img src="overview.png" alt="Web interface look" width="60%">
+<br><br>
 Showcase from my stream:
 <br>
-
-<img src="image4.png" alt="Ingame view/stream" width="30%">
+<img src="image1.png" alt="Ingame view/stream" width="30%">
 <br>
 
 ## Start it
