@@ -3,12 +3,20 @@
 Shows your joystick, throttle, pedals, wheel, or gamepad live in OBS, on Windows, Linux and Mac. It finds every connected controller by itself, and you choose in an editor what appears.
 
 Screenshot of the webview:
+<br>
 
 <img src="image3.png" alt="Web interface look" width="60%">
+<br>
+
 
 Showcase from my stream:
-
 <img src="image4.png" alt="Ingame view/stream" width="30%">
+
+## Video
+
+Below is a video demonstrating the functionality of Stick Overlay:
+
+<iframe width="560" height="315" src="https://www.youtube.com/embed/3ZGVDqwR7hA" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
 
 ## Start it
 
